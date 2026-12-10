@@ -1,604 +1,1041 @@
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>АТГ СЕРВІС БУД — Модульні будинки нового покоління</title>
-  <meta name="description" content="Сучасні модульні будинки для життя та бізнесу. Від ідеї до монтажу. 3 класи комплектації або індивідуальне проектування.">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwindcss.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {50:'#fff8f0',100:'#fff0db',200:'#ffddb3',300:'#ffc480',400:'#ffa94d',500:'#ff8c1a',600:'#e67300',700:'#b35900',800:'#804000',900:'#4d2600'},
-            surface: {50:'#fafbfc',100:'#f4f6f8',200:'#ebeef2',300:'#dde1e7',400:'#c4cad3'}
-          },
-          fontFamily: {
-            display: ['Outfit','sans-serif'],
-            body: ['DM Sans','sans-serif'],
-            mono: ['JetBrains Mono','monospace']
-          }
-        }
-      }
-    }
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <!-- No Three.js needed — image-based hero -->
-  <style>
-    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{font-family:'DM Sans',sans-serif;color:#1a1e2e;background:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-    ::-webkit-scrollbar{width:5px}
-    ::-webkit-scrollbar-track{background:#f4f6f8}
-    ::-webkit-scrollbar-thumb{background:#c4cad3;border-radius:3px}
-    .reveal{opacity:0;transform:translateY(50px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
-    .reveal.vis{opacity:1;transform:translateY(0)}
-    .rd1{transition-delay:.08s}.rd2{transition-delay:.16s}.rd3{transition-delay:.24s}.rd4{transition-delay:.32s}
-
-    /* ── Hero image-based animations ── */
-    .hero-section{position:relative;min-height:100vh;overflow:hidden;background:#0d0d0f}
-    .hero-img-wrap{position:absolute;inset:-40px;z-index:0;overflow:hidden}
-    .hero-img{width:100%;height:100%;object-fit:cover;object-position:center 60%;animation:heroKenBurns 25s ease-in-out infinite alternate;will-change:transform;filter:brightness(1.02) contrast(1.02)}
-    @keyframes heroKenBurns{0%{transform:scale(1.05) translate(0,0)}50%{transform:scale(1.12) translate(-1%,-1%)}100%{transform:scale(1.08) translate(1%,0.5%)}}
-    .hero-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgba(10,10,14,.82) 0%,rgba(10,10,14,.5) 40%,rgba(10,10,14,.15) 70%,rgba(10,10,14,.05) 100%)}
-    .hero-overlay-bottom{position:absolute;bottom:0;left:0;right:0;height:200px;z-index:1;background:linear-gradient(0deg,rgba(10,10,14,.8) 0%,transparent 100%)}
-    .hero-vignette{position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 150px 40px rgba(0,0,0,.25)}
-    /* Floating light orbs */
-    .hero-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:2;mix-blend-mode:screen}
-    @keyframes orbFloat1{0%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-20px) scale(1.1)}66%{transform:translate(-15px,15px) scale(.95)}100%{transform:translate(0,0) scale(1)}}
-    @keyframes orbFloat2{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-25px,20px) scale(1.15)}100%{transform:translate(0,0) scale(1)}}
-    /* Sparkle particles */
-    .hero-particles{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-    .sparkle{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;opacity:0;animation:sparkleAnim var(--dur) var(--delay) infinite}
-    @keyframes sparkleAnim{0%{opacity:0;transform:translateY(0) scale(0)}15%{opacity:.8;transform:translateY(-10px) scale(1)}85%{opacity:.6;transform:translateY(-80px) scale(.7)}100%{opacity:0;transform:translateY(-100px) scale(0)}}
-    /* Parallax layer for mouse */
-    .hero-parallax{transition:transform .15s ease-out;will-change:transform}
-
-    .cta-primary{background:linear-gradient(135deg,#ff8c1a,#ff6b00);box-shadow:0 4px 25px rgba(255,140,26,.3),0 1px 3px rgba(0,0,0,.08);transition:all .3s cubic-bezier(.16,1,.3,1)}
-    .cta-primary:hover{box-shadow:0 8px 40px rgba(255,140,26,.45),0 2px 6px rgba(0,0,0,.1);transform:translateY(-2px)}
-    .glass{background:rgba(255,255,255,.75);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.8);transition:all .4s cubic-bezier(.16,1,.3,1)}
-    .glass:hover{background:rgba(255,255,255,.92);transform:translateY(-8px);box-shadow:0 25px 60px rgba(0,0,0,.08)}
-    .photo-tab{transition:all .25s;cursor:pointer}
-    .photo-tab.active{background:#ff8c1a;color:#fff}
-    .bp-bg{background-image:linear-gradient(rgba(59,130,246,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.06) 1px,transparent 1px);background-size:20px 20px}
-    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
-    .cblink::after{content:'▊';animation:blink 1s infinite;color:#ff8c1a;margin-left:2px}
-    @keyframes pr{0%{transform:scale(.95);opacity:1}70%{transform:scale(1.3);opacity:0}100%{transform:scale(.95);opacity:0}}
-    .ai-pulse{animation:pr 2s ease-out infinite}
-    .quiz-bar{transition:width .5s cubic-bezier(.16,1,.3,1)}
-    .icon-box{transition:all .35s cubic-bezier(.16,1,.3,1)}
-    .icon-box:hover{transform:scale(1.08) rotate(-2deg)}
-    .mob-menu{transition:all .3s cubic-bezier(.16,1,.3,1)}
-    .mob-menu.closed{opacity:0;pointer-events:none;transform:translateY(-10px)}
-    .viber-bg{background:#7360f2}
-    .mesh-bg{background:radial-gradient(ellipse at 20% 50%,rgba(255,140,26,.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(59,130,246,.06) 0%,transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(139,92,246,.05) 0%,transparent 50%),linear-gradient(180deg,#f8fafc,#fff)}
-  </style>
+    <meta charset="UTF-8">
+    <script>(function (w, d, s, l, i) {
+            w[l] = w[l] || []; w[l].push({
+                'gtm.start':
+                    new Date().getTime(), event: 'gtm.js'
+            }); var f = d.getElementsByTagName(s)[0],
+                j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+                    'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'GTM-NQ57L84B');</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>АТГ Сервіс Буд — Оренда крана-маніпулятора та побутівок у Києві</title>
+    <meta name="description"
+        content="Послуги крана-маніпулятора, оренда та продаж побутівок у Києві та Київській області. Власний автопарк, подача від 35 хвилин, без посередників.">
+    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="icon" type="image/png" href="images/logo.png">
 </head>
-<body>
 
-<!-- ══════ HEADER ══════ -->
-<header id="hdr" class="fixed top-0 left-0 w-full z-50 transition-all duration-500" style="background:transparent">
-  <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-4 lg:py-5">
-    <a href="#" class="flex items-center gap-3 group">
-      <img id="logo-img" src="images/logo-atg.png" alt="АТГ СЕРВІС БУД" class="h-10 lg:h-12 w-auto drop-shadow-lg transition-all duration-500 group-hover:scale-105 group-hover:drop-shadow-xl" style="filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))">
-      <div class="hidden sm:block">
-        <span id="logo-text" class="font-display font-bold text-white text-sm tracking-tight leading-none block transition-colors duration-500">АТГ СЕРВІС БУД</span>
-        <span id="logo-sub" class="text-[10px] text-white/50 font-medium tracking-wider uppercase transition-colors duration-500">Modular Homes</span>
-      </div>
-    </a>
-    <div class="hidden md:flex items-center gap-4">
-      <div id="social-icons" class="flex items-center gap-1.5">
-        <a href="viber://chat?number=%2B380674080128" class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#7360f2] text-white/70 hover:text-white flex items-center justify-center transition-all"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.27 2 11.5c0 2.59 1.13 4.95 2.97 6.66V22l3.47-1.96c1.2.29 2.36.46 3.56.46 5.52 0 10-4.27 10-9.5S17.52 2 12 2z"/></svg></a>
-        <a href="https://t.me/" class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#2AABEE] text-white/70 hover:text-white flex items-center justify-center transition-all"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.8 6.8l-1.64 7.74c-.12.56-.45.7-.91.43l-2.52-1.86-1.22 1.17c-.13.13-.25.25-.51.25l.18-2.57 4.68-4.23c.2-.18-.04-.28-.31-.1L8.55 13.4l-2.48-.77c-.54-.17-.55-.54.11-.8l9.7-3.74c.45-.16.84.11.7.8z"/></svg></a>
-        <a href="https://wa.me/" class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#25D366] text-white/70 hover:text-white flex items-center justify-center transition-all"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12 2z"/></svg></a>
-      </div>
-      <button onclick="scrollToQuiz()" class="cta-primary text-white font-semibold text-sm px-6 py-2.5 rounded-full">Дізнатись вартість</button>
-    </div>
-    <button id="burger-btn" onclick="toggleMob()" class="md:hidden w-10 h-10 flex items-center justify-center text-white rounded-lg hover:bg-white/10 transition"><svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-  </div>
-  <div id="mob" class="mob-menu closed md:hidden bg-white/95 backdrop-blur-xl border-t border-slate-100 px-5 pb-5 shadow-2xl">
-    <div class="flex items-center justify-center gap-3 py-4">
-      <a href="viber://chat?number=%2B380674080128" class="viber-bg text-white text-xs font-semibold px-5 py-2.5 rounded-full">Viber</a>
-      <a href="https://t.me/" class="bg-[#2AABEE] text-white text-xs font-semibold px-5 py-2.5 rounded-full">Telegram</a>
-      <a href="https://wa.me/" class="bg-[#25D366] text-white text-xs font-semibold px-5 py-2.5 rounded-full">WhatsApp</a>
-    </div>
-    <button onclick="scrollToQuiz();toggleMob()" class="w-full cta-primary text-white font-semibold py-3 rounded-full">Дізнатись вартість</button>
-  </div>
-</header>
+<body data-contact-phone="380970200303"><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NQ57L84B"
+            height="0" width="0"
+            style="display:none;visibility:hidden"></iframe></noscript>
 
-<!-- ══════ HERO ══════ -->
-<section id="hero" class="hero-section flex items-center">
-  <!-- Background image with Ken Burns animation -->
-  <div class="hero-img-wrap hero-parallax" id="hero-parallax">
-    <img src="images/hero-house.jpg" alt="Сучасний модульний будинок з панорамними вікнами" class="hero-img" loading="eager">
-  </div>
-
-  <!-- Layered overlays for cinematic depth -->
-  <div class="hero-overlay"></div>
-  <div class="hero-overlay-bottom"></div>
-  <div class="hero-vignette"></div>
-
-  <!-- Floating light orbs -->
-  <div class="hero-orb" style="width:350px;height:350px;background:rgba(255,160,50,.12);top:15%;right:25%;animation:orbFloat1 12s ease-in-out infinite"></div>
-  <div class="hero-orb" style="width:250px;height:250px;background:rgba(100,160,255,.08);bottom:20%;left:10%;animation:orbFloat2 15s ease-in-out infinite"></div>
-  <div class="hero-orb" style="width:200px;height:200px;background:rgba(255,200,100,.06);top:50%;right:5%;animation:orbFloat1 18s ease-in-out infinite reverse"></div>
-
-  <!-- Sparkle particles -->
-  <div class="hero-particles" id="hero-sparkles"></div>
-
-  <!-- Content -->
-  <div class="relative z-10 max-w-7xl mx-auto px-5 py-32 lg:py-0 w-full">
-    <div class="grid lg:grid-cols-2 gap-12 items-center">
-      <!-- Left column: text -->
-      <div class="max-w-xl">
-        <div class="reveal">
-          <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold tracking-wide uppercase px-4 py-2 rounded-full mb-6 text-white/70 shadow-lg">
-            <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-            Модульні будинки нового покоління
-          </div>
-        </div>
-        <h1 class="font-display font-extrabold text-white text-[2.1rem] sm:text-5xl lg:text-[3.5rem] leading-[1.08] mb-6 reveal rd1" style="text-shadow:0 2px 30px rgba(0,0,0,.3)">
-          Сучасні модульні будинки для&nbsp;життя
-          <span class="relative inline-block">та&nbsp;бізнесу<svg class="absolute -bottom-2 left-0 w-full h-3 text-brand-400/60" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M0 8Q50 0 100 8Q150 16 200 8" stroke="currentColor" stroke-width="3" fill="none"/></svg></span>
-          <span class="block text-brand-400 mt-1">Від ідеї до монтажу за&nbsp;30&nbsp;днів.</span>
-        </h1>
-        <p class="text-white/65 text-base lg:text-lg leading-relaxed mb-8 reveal rd2">3 класи комплектації або індивідуальне проектування. Не&nbsp;потребують капітального фундаменту.</p>
-        <div class="flex flex-col sm:flex-row gap-3 reveal rd3">
-          <button onclick="scrollToQuiz()" class="cta-primary text-white font-semibold text-base px-8 py-4 rounded-full flex items-center justify-center gap-2">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-            Розрахувати вартість
-          </button>
-          <a href="#classes" class="text-white/80 hover:text-white border border-white/20 hover:border-white/40 font-medium text-base px-8 py-4 rounded-full text-center transition-all bg-white/5 backdrop-blur-md">Комплектації ↓</a>
-        </div>
-        <!-- AI Demo -->
-        <div class="mt-8 reveal rd4">
-          <div class="bg-black/30 backdrop-blur-xl border border-white/10 rounded-2xl p-4 shadow-2xl max-w-md">
-            <div class="flex items-center gap-2 mb-2.5">
-              <div class="relative">
-                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center"><svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>
-                <div class="absolute inset-0 rounded-lg bg-brand-400/30 ai-pulse"></div>
-              </div>
-              <div><span class="text-xs font-semibold text-white/90">АТГ AI Асистент</span><span class="block text-[10px] text-green-400 font-medium">● Онлайн</span></div>
+    <!-- HEADER -->
+    <header class="header" id="header">
+        <div class="container header-inner">
+            <a href="#" class="header-logo">
+                <img src="images/logo.png" alt="АТГ Сервіс Буд">
+                <div class="header-logo-text">
+                    <span class="header-logo-name">АТГ Сервіс Буд</span>
+                    <span class="header-logo-desc">Власна спецтехніка та виробництво побутівок у Києві</span>
+                </div>
+            </a>
+            <div class="header-info">
+                <div class="header-schedule">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    <span>Без вихідних 08:00–20:00</span>
+                </div>
+                <div class="header-contacts">
+                    <a href="tel:+380970200303" class="header-phone">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+                        </svg>
+                        +380 97 020 03 03
+                    </a>
+                    <div class="header-messengers">
+                        <a href="viber://chat?number=%2B380970200303" class="messenger-icon viber" title="Viber">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M12.031 1.003c-4.474-.024-8.478 2.163-10.158 6.273-1.066 2.607-1.02 5.593-.112 8.25.605 1.762 1.56 3.335 2.748 4.664l-.556 3.012c-.072.39.33.687.686.505l2.905-1.487a15.98 15.98 0 004.456.638c4.474.024 8.478-2.163 10.158-6.273 1.066-2.607 1.02-5.593.112-8.25C21.097 4.73 16.955 1.03 12.031 1.003zM12 3.003c3.8.022 7.16 3.127 8.136 6.197.763 2.238.8 4.727-.112 6.96-1.353 3.31-4.69 5.136-8.18 5.115a13.94 13.94 0 01-3.654-.49l-.552-.152-.487.25-1.612.824.32-1.73-.288-.414c-1.1-1.2-1.97-2.63-2.504-4.18-.766-2.238-.8-4.727.112-6.96C4.532 5.112 7.87 2.98 12 3.003zm-.1 2.5a.75.75 0 000 1.5c2.903 0 5.596 2.243 5.596 5.497a.75.75 0 001.5 0c0-4.136-3.393-6.997-7.096-6.997zm.243 1.859a.75.75 0 00-.035 1.5c1.727.04 3.392 1.487 3.392 3.638a.75.75 0 001.5 0c0-2.95-2.335-5.09-4.857-5.138zm.09 1.893a.75.75 0 00-.23 1.47c.69.217 1.497.95 1.497 2.275a.75.75 0 001.5 0c0-2.016-1.303-3.2-2.592-3.696a.75.75 0 00-.175-.05zM10.5 9c-.585 0-.893.25-1.19.54-.306.298-.517.71-.517.71a.5.5 0 00-.027.294c.26 1.21.88 2.423 1.753 3.54.973 1.242 2.07 2.055 3.242 2.59a.5.5 0 00.37.016s.444-.18.768-.47c.34-.303.601-.62.601-1.22 0-.552-.448-1-.998-1-.14 0-.393.072-.674.166-.28.094-.612.094-.856-.078l-.043-.028a8.926 8.926 0 01-1.662-1.47 8.88 8.88 0 01-.808-1.088l-.063-.1c-.167-.283-.14-.592-.032-.83.107-.24.234-.49.234-.622 0-.55-.448-1-.998-1-.04 0-.068-.004-.1 0z" />
+                            </svg>
+                        </a>
+                        <a href="https://t.me/+380970200303" class="messenger-icon telegram" title="Telegram">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+                            </svg>
+                        </a>
+                        <a href="https://wa.me/380970200303" class="messenger-icon whatsapp" title="WhatsApp">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
             </div>
-            <div id="ai-text" class="text-sm text-white/70 leading-relaxed min-h-[40px]"><span class="cblink"></span></div>
-          </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
         </div>
-      </div>
+    </header>
 
-      <!-- Right column: empty for image focus -->
-      <div class="hidden lg:block"></div>
-    </div>
-  </div>
-
-  <!-- Scroll indicator -->
-  <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/40 text-xs z-10 reveal">
-    <span class="font-medium">Гортайте</span>
-    <div class="w-5 h-8 rounded-full border-2 border-white/30 flex justify-center pt-1.5"><div class="w-1 h-2 bg-brand-400 rounded-full animate-bounce"></div></div>
-  </div>
-</section>
-
-<!-- ══════ 3 CLASSES ══════ -->
-<section id="classes" class="py-20 lg:py-28 bg-surface-50">
-  <div class="max-w-7xl mx-auto px-5">
-    <div class="text-center mb-14 reveal">
-      <div class="inline-flex items-center gap-2 bg-brand-50 text-brand-600 text-xs font-semibold tracking-wider uppercase px-4 py-1.5 rounded-full mb-4">
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-        Вітрина
-      </div>
-      <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-[2.8rem] text-slate-900">Три класи комплектації</h2>
-      <p class="text-slate-500 mt-3 max-w-lg mx-auto">Оберіть оптимальний варіант або створіть індивідуальний проект.</p>
-    </div>
-    <div class="grid md:grid-cols-3 gap-6 lg:gap-7">
-
-      <!-- СТАНДАРТ -->
-      <div class="glass rounded-3xl overflow-hidden reveal">
-        <div class="relative bg-surface-100 aspect-[4/3] overflow-hidden group">
-          <div class="card-ph" data-c="s">
-            <div class="ph-v active flex flex-col items-center justify-center absolute inset-0 bg-gradient-to-br from-surface-100 to-surface-200 transition-opacity" data-v="f">
-              <svg class="w-24 h-24 text-slate-300" fill="none" viewBox="0 0 96 96" stroke="currentColor" stroke-width="1.2"><rect x="14" y="34" width="68" height="44" rx="3"/><path d="M14 34L48 12l34 22"/><rect x="30" y="48" width="12" height="12" rx="1.5" fill="rgba(255,140,26,.06)" stroke="rgba(255,140,26,.3)"/><rect x="54" y="48" width="12" height="12" rx="1.5" fill="rgba(255,140,26,.06)" stroke="rgba(255,140,26,.3)"/><rect x="38" y="58" width="20" height="20" rx="1.5"/><path d="M48 58v20"/></svg>
-              <span class="text-[11px] text-slate-400 font-medium mt-2">Фасад • 3D візуалізація</span>
+    <!-- HERO -->
+    <section class="hero" id="hero">
+        <div class="hero-bg">
+            <div class="hero-marquee-wrap">
+                <div class="hero-marquee-track">
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                </div>
+                <div class="hero-marquee-track hero-marquee-track-2">
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                </div>
+                <div class="hero-marquee-track hero-marquee-track-3">
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                    <span>БЕЗ ВИХІДНИХ З 08:00–20:00</span>
+                </div>
             </div>
-            <div class="ph-v hidden flex flex-col items-center justify-center absolute inset-0 bg-gradient-to-br from-surface-100 to-surface-200 transition-opacity" data-v="s">
-              <svg class="w-24 h-24 text-slate-300" fill="none" viewBox="0 0 96 96" stroke="currentColor" stroke-width="1.2"><path d="M10 78h76"/><path d="M18 78V40l30-18 30 18v38"/><rect x="26" y="50" width="10" height="10" rx="1"/><rect x="43" y="50" width="10" height="10" rx="1"/><rect x="60" y="50" width="10" height="10" rx="1"/></svg>
-              <span class="text-[11px] text-slate-400 font-medium mt-2">Бічний ракурс</span>
+        </div>
+        <div class="container hero-content">
+            <div class="hero-text">
+                <h1>Послуги <span>крана-маніпулятора</span> та <span>оренда побутівок</span> у Києві: подача від 35
+                    хвилин!</h1>
+                <p class="hero-subtitle">Власний автопарк вантажопідйомністю до 15 тонн. Побутівки під ключ для
+                    будь-яких потреб. Працюємо без посередників.</p>
+                <a href="#calculator" class="btn btn-primary btn-pulse">Отримати розрахунок вартості</a>
+                <div class="hero-badges">
+                    <div class="hero-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M9 17H5a2 2 0 00-2 2 2 2 0 002 2h2a2 2 0 002-2zm12-2h-4a2 2 0 00-2 2 2 2 0 002 2h2a2 2 0 002-2zM12 7V3m0 4l-3-3m3 3l3-3" />
+                            <rect x="3" y="11" width="18" height="4" rx="1" />
+                        </svg>
+                        Власний автопарк
+                    </div>
+                    <div class="hero-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        Подача в день замовлення
+                    </div>
+                    <div class="hero-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="5" width="20" height="14" rx="2" />
+                            <line x1="2" y1="10" x2="22" y2="10" />
+                        </svg>
+                        ПДВ / ФОП / Безготівка
+                    </div>
+                </div>
             </div>
-            <div class="ph-v hidden flex flex-col items-center justify-center absolute inset-0 bp-bg bg-gradient-to-br from-blue-50/80 to-surface-100 transition-opacity" data-v="b">
-              <svg class="w-24 h-24 text-blue-300" fill="none" viewBox="0 0 96 96" stroke="currentColor" stroke-width=".8"><rect x="18" y="26" width="60" height="44" rx="1" stroke-dasharray="4 2"/><line x1="18" y1="48" x2="78" y2="48" stroke-dasharray="4 2"/><line x1="48" y1="26" x2="48" y2="70" stroke-dasharray="4 2"/><text x="33" y="40" text-anchor="middle" font-size="6" fill="currentColor" stroke="none">кімн.</text><text x="63" y="40" text-anchor="middle" font-size="6" fill="currentColor" stroke="none">кухня</text><text x="33" y="62" text-anchor="middle" font-size="6" fill="currentColor" stroke="none">с/в</text><text x="63" y="62" text-anchor="middle" font-size="6" fill="currentColor" stroke="none">вітал.</text><line x1="18" y1="78" x2="78" y2="78"/><text x="48" y="86" text-anchor="middle" font-size="7" fill="currentColor" stroke="none">6 000 мм</text></svg>
-              <span class="text-[11px] text-blue-400 font-medium mt-2">Планування</span>
+            <div class="hero-form-card" id="heroForm">
+                <h3 class="hero-form-title">Отримати розрахунок вартості</h3>
+                <p class="hero-form-subtitle">Відповімо за 2 хвилини</p>
+                <form id="heroFormSubmit">
+                    <div class="form-group">
+                        <label for="heroName">Ваше ім'я</label>
+                        <input type="text" id="heroName" class="form-input" placeholder="Введіть ім'я" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="heroPhone">Телефон</label>
+                        <input type="tel" id="heroPhone" class="form-input" placeholder="+380" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="heroService">Послуга</label>
+                        <select id="heroService" class="form-select">
+                            <option value="manipulator">Оренда маніпулятора</option>
+                            <option value="rent">Оренда побутівки</option>
+                            <option value="buy">Купити побутівку</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-pulse" style="width:100%">Замовити дзвінок</button>
+                    <div class="form-trust">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                        Ваші дані захищені та не передаються третім особам
+                    </div>
+                </form>
             </div>
-          </div>
-          <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1 bg-white/80 backdrop-blur rounded-full p-1 shadow-lg z-10">
-            <button onclick="swV(this,'s','f')" class="photo-tab active text-[10px] font-semibold px-3 py-1 rounded-full text-slate-500">Фасад</button>
-            <button onclick="swV(this,'s','s')" class="photo-tab text-[10px] font-semibold px-3 py-1 rounded-full text-slate-500">Бічний</button>
-            <button onclick="swV(this,'s','b')" class="photo-tab text-[10px] font-semibold px-3 py-1 rounded-full text-slate-500">План</button>
-          </div>
         </div>
-        <div class="p-6">
-          <h3 class="font-display font-bold text-lg text-slate-900">Клас Стандарт</h3>
-          <p class="text-brand-500 font-display font-bold text-2xl mt-1">від 86 000 <span class="text-sm font-medium text-slate-400">грн</span></p>
-          <p class="text-slate-500 text-sm mt-3 leading-relaxed">Базовий теплий контур — ідеально для дачі. Швидкий монтаж.</p>
-          <ul class="mt-4 space-y-2 text-sm text-slate-600">
-            <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-md bg-brand-50 flex items-center justify-center shrink-0"><svg class="w-3 h-3 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Каркас та утеплення 100 мм</li>
-            <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-md bg-brand-50 flex items-center justify-center shrink-0"><svg class="w-3 h-3 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Покрівля та водостік</li>
-            <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-md bg-brand-50 flex items-center justify-center shrink-0"><svg class="w-3 h-3 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Базова електрика</li>
-          </ul>
-          <button onclick="scrollToQuiz()" class="mt-6 w-full border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50 text-slate-700 hover:text-brand-600 font-semibold py-3 rounded-full transition-all">Хочу такий</button>
-        </div>
-      </div>
+    </section>
 
-      <!-- КОМФОРТ -->
-      <div class="relative rounded-3xl overflow-hidden reveal rd1" style="background:linear-gradient(135deg,#1a1e2e,#2d3348)">
-        <div class="absolute top-4 right-4 z-20"><span class="inline-flex items-center gap-1.5 bg-brand-500 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg shadow-brand-500/30"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>Хіт продажів</span></div>
-        <div class="relative aspect-[4/3] overflow-hidden">
-          <div class="card-ph" data-c="c">
-            <div class="ph-v active flex flex-col items-center justify-center absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-700 transition-opacity" data-v="f">
-              <svg class="w-24 h-24 text-slate-500" fill="none" viewBox="0 0 96 96" stroke="currentColor" stroke-width="1.2"><rect x="10" y="34" width="76" height="44" rx="3"/><path d="M10 34L48 10l38 24"/><rect x="18" y="46" width="16" height="18" rx="2" fill="rgba(255,140,26,.1)" stroke="rgba(255,140,26,.35)"/><rect x="40" y="46" width="16" height="18" rx="2" fill="rgba(255,140,26,.1)" stroke="rgba(255,140,26,.35)"/><rect x="62" y="46" width="16" height="18" rx="2" fill="rgba(255,140,26,.1)" stroke="rgba(255,140,26,.35)"/><rect x="36" y="58" width="24" height="20" rx="2"/><path d="M48 58v20"/></svg>
-              <span class="text-[11px] text-slate-500 font-medium mt-2">Фасад • 3D візуалізація</span>
+    <!-- SERVICES -->
+    <section class="section" id="services">
+        <div class="bg-accent bg-accent-1"></div>
+        <div class="container">
+            <h2 class="section-title">Наші <span>послуги</span></h2>
+            <p class="section-subtitle">Власна спецтехніка та виробництво побутівок — працюємо без посередників</p>
+            <div class="services-grid">
+                <div class="glass-card service-card">
+                    <div class="service-card-img"><img src="images/manipulator-service.jpg" alt="Послуги маніпулятора"
+                            onerror="this.parentElement.innerHTML='<div class=placeholder-img><svg width=48 height=48 viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;%23F59E0B&quot; stroke-width=&quot;1.5&quot;><path d=&quot;M14 18V6a2 2 0 00-2-2H4a2 2 0 00-2 2v11a1 1 0 001 1h2m10 0h4a1 1 0 001-1v-3.28a1 1 0 00-.684-.948l-3-1A1 1 0 0016 9.72V14m-2 4h2m4 0h2&quot;/><circle cx=&quot;7&quot; cy=&quot;18&quot; r=&quot;2&quot;/><circle cx=&quot;18&quot; cy=&quot;18&quot; r=&quot;2&quot;/></svg></div>'"><span
+                            class="service-tag">Популярне</span></div>
+                    <div class="service-card-body">
+                        <h3>Послуги маніпулятора</h3>
+                        <p>Перевезення будматеріалів, негабаритних вантажів, монтажні роботи по Києву та області.</p>
+                        <ul class="service-features">
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Вантажопідйомність стріли до 7 тонн</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Борт до 15 тонн</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Подача від 35 хвилин</li>
+                        </ul>
+                        <a href="#calculator" class="btn btn-outline btn-sm">Розрахувати вартість</a>
+                    </div>
+                </div>
+                <div class="glass-card service-card">
+                    <div class="service-card-img"><img src="images/bytovka-service.jpg" alt="Оренда побутівок"
+                            onerror="this.parentElement.innerHTML='<div class=placeholder-img><svg width=48 height=48 viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;%23F59E0B&quot; stroke-width=&quot;1.5&quot;><rect x=&quot;3&quot; y=&quot;3&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;2&quot;/><path d=&quot;M3 9h18M9 21V9&quot;/></svg></div>'">
+                    </div>
+                    <div class="service-card-body">
+                        <h3>Оренда побутівок</h3>
+                        <p>Повністю обладнані вагончики для будівельників та охорони. Термін від 1 місяця.</p>
+                        <ul class="service-features">
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Металеві та дерев'яні</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Утеплені, з електрикою</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Доставка по Київській обл.</li>
+                        </ul>
+                        <a href="orenda-prodazh-pobutivok.html" class="btn btn-outline btn-sm">Детальніше про
+                            послугу</a>
+                    </div>
+                </div>
+                <div class="glass-card service-card">
+                    <div class="service-card-img"><img src="images/gallery-work.jpg" alt="Продаж побутівок"
+                            onerror="this.parentElement.innerHTML='<div class=placeholder-img><svg width=48 height=48 viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;%23F59E0B&quot; stroke-width=&quot;1.5&quot;><path d=&quot;M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4&quot;/></svg></div>'">
+                    </div>
+                    <div class="service-card-body">
+                        <h3>Продаж побутівок</h3>
+                        <p>Нові та вживані (Б/В). Можливість індивідуального планування та виготовлення під ваші
+                            потреби.</p>
+                        <ul class="service-features">
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Нові від виробника</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Б/В у гарному стані</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Індивідуальне виготовлення</li>
+                        </ul>
+                        <a href="orenda-prodazh-pobutivok.html" class="btn btn-outline btn-sm">Детальніше про
+                            послугу</a>
+                    </div>
+                </div>
+                <div class="glass-card service-card">
+                    <div class="service-card-img"><img src="images/ekskavator-08.jpg"
+                            alt="Оренда екскаватора в Києві та області"
+                            onerror="this.parentElement.innerHTML='<div class=placeholder-img><svg width=48 height=48 viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;%23F59E0B&quot; stroke-width=&quot;1.5&quot;><path d=&quot;M14 18V6a2 2 0 00-2-2H4a2 2 0 00-2 2v11a1 1 0 001 1h2m10 0h4a1 1 0 001-1v-3.28a1 1 0 00-.684-.948l-3-1A1 1 0 0016 9.72V14m-2 4h2m4 0h2&quot;/><circle cx=&quot;7&quot; cy=&quot;18&quot; r=&quot;2&quot;/><circle cx=&quot;18&quot; cy=&quot;18&quot; r=&quot;2&quot;/></svg></div>'"><span
+                            class="service-tag">Нове</span></div>
+                    <div class="service-card-body">
+                        <h3>Оренда екскаватора</h3>
+                        <p>Екскаватор-навантажувач з оператором. Виїзд з с. Крушинка — радіус 30 км та Київська область.
+                        </p>
+                        <ul class="service-features">
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Котловани, траншеї, планування</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Погодинна та довгострокова оренда</li>
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>Робота без вихідних</li>
+                        </ul>
+                        <a href="orenda-ekskavatora.html" class="btn btn-outline btn-sm">Детальніше про послугу</a>
+                    </div>
+                </div>
             </div>
-            <div class="ph-v hidden flex flex-col items-center justify-center absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-700 transition-opacity" data-v="s">
-              <svg class="w-24 h-24 text-slate-500" fill="none" viewBox="0 0 96 96" stroke="currentColor" stroke-width="1.2"><path d="M10 78h76"/><path d="M14 78V38l34-20 34 20v40"/><rect x="22" y="48" width="12" height="12" rx="1"/><rect x="42" y="48" width="12" height="12" rx="1"/><rect x="62" y="48" width="12" height="12" rx="1"/><path d="M76 78h10V54h-10"/><text x="81" y="68" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">тер.</text></svg>
-              <span class="text-[11px] text-slate-500 font-medium mt-2">Бічний + тераса</span>
+        </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="section" id="gallery">
+        <div class="container">
+            <h2 class="section-title">Наша <span>техніка та побутівки</span></h2>
+            <p class="section-subtitle">Наочний приклад нашого автопарку та якості продукції</p>
+
+            <div class="gallery-tabs">
+                <button class="gallery-tab active" data-target="gallery-manipulator">Оренда маніпулятора</button>
+                <button class="gallery-tab" data-target="gallery-rent">Оренда побутівок</button>
+                <button class="gallery-tab" data-target="gallery-sale">Продаж побутівок</button>
             </div>
-            <div class="ph-v hidden flex flex-col items-center justify-center absolute inset-0 bp-bg bg-gradient-to-br from-blue-950/30 to-slate-800 transition-opacity" data-v="b">
-              <svg class="w-24 h-24 text-blue-400/50" fill="none" viewBox="0 0 96 96" stroke="currentColor" stroke-width=".8"><rect x="14" y="22" width="68" height="52" rx="1" stroke-dasharray="4 2"/><line x1="14" y1="48" x2="82" y2="48" stroke-dasharray="4 2"/><line x1="48" y1="22" x2="48" y2="74" stroke-dasharray="4 2"/><line x1="32" y1="22" x2="32" y2="48" stroke-dasharray="4 2"/><text x="23" y="38" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">с/в</text><text x="40" y="38" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">кор.</text><text x="65" y="38" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">спальня</text><text x="31" y="64" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">кухня</text><text x="65" y="64" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">спал. 2</text><line x1="14" y1="80" x2="82" y2="80"/><text x="48" y="88" text-anchor="middle" font-size="7" fill="currentColor" stroke="none">10 000 мм</text></svg>
-              <span class="text-[11px] text-blue-400/50 font-medium mt-2">Планування</span>
+
+            <!-- Manipulator Slider -->
+            <div class="gallery-tab-content active" id="gallery-manipulator">
+                <div class="swiper gallery-slider" id="swiper-manipulator">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <img src="images/k1.jpg" alt="Оренда маніпулятора 1" class="gallery-img">
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="images/k2.jpg" alt="Оренда маніпулятора 2" class="gallery-img">
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="images/k3.jpg" alt="Оренда маніпулятора 3" class="gallery-img">
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="images/k4.jpg" alt="Оренда маніпулятора 4" class="gallery-img">
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="images/k5.jpg" alt="Оренда маніпулятора 5" class="gallery-img">
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="images/k6.jpg" alt="Оренда маніпулятора 6" class="gallery-img">
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="images/k7.jpg" alt="Оренда маніпулятора 7" class="gallery-img">
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="images/k8.jpg" alt="Оренда маніпулятора 8" class="gallery-img">
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="images/k9.jpg" alt="Оренда маніпулятора 9" class="gallery-img">
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="images/k10.jpg" alt="Оренда маніпулятора 10" class="gallery-img">
+                        </div>
+                        <div class="swiper-slide">
+                            <img src="images/k11.jpg" alt="Оренда маніпулятора 11" class="gallery-img">
+                        </div>
+                    </div>
+                    <div class="swiper-pagination"></div>
+                    <div class="swiper-button-prev"></div>
+                    <div class="swiper-button-next"></div>
+                </div>
             </div>
-          </div>
-          <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1 bg-black/50 backdrop-blur rounded-full p-1 shadow-lg z-10">
-            <button onclick="swV(this,'c','f')" class="photo-tab active text-[10px] font-semibold px-3 py-1 rounded-full text-slate-300">Фасад</button>
-            <button onclick="swV(this,'c','s')" class="photo-tab text-[10px] font-semibold px-3 py-1 rounded-full text-slate-300">Бічний</button>
-            <button onclick="swV(this,'c','b')" class="photo-tab text-[10px] font-semibold px-3 py-1 rounded-full text-slate-300">План</button>
-          </div>
-        </div>
-        <div class="p-6">
-          <h3 class="font-display font-bold text-lg text-white">Клас Комфорт</h3>
-          <p class="text-brand-400 font-display font-bold text-2xl mt-1">від 400 <span class="text-sm font-medium text-slate-500">$ / м²</span></p>
-          <p class="text-slate-400 text-sm mt-3 leading-relaxed">Для постійного проживання. Покращене утеплення, вибір фасадів.</p>
-          <ul class="mt-4 space-y-2 text-sm text-slate-300">
-            <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-md bg-brand-500/15 flex items-center justify-center shrink-0"><svg class="w-3 h-3 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Все зі Стандарт +</li>
-            <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-md bg-brand-500/15 flex items-center justify-center shrink-0"><svg class="w-3 h-3 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Утеплення 150 мм</li>
-            <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-md bg-brand-500/15 flex items-center justify-center shrink-0"><svg class="w-3 h-3 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Оздоблення + сантехніка</li>
-          </ul>
-          <button onclick="scrollToQuiz()" class="mt-6 w-full cta-primary text-white font-semibold py-3 rounded-full">Хочу такий</button>
-        </div>
-      </div>
 
-      <!-- ПРЕМІУМ -->
-      <div class="glass rounded-3xl overflow-hidden reveal rd2">
-        <div class="relative bg-surface-100 aspect-[4/3] overflow-hidden">
-          <div class="card-ph" data-c="p">
-            <div class="ph-v active flex flex-col items-center justify-center absolute inset-0 bg-gradient-to-br from-surface-100 to-surface-200 transition-opacity" data-v="f">
-              <svg class="w-24 h-24 text-slate-300" fill="none" viewBox="0 0 96 96" stroke="currentColor" stroke-width="1.2"><rect x="8" y="36" width="80" height="42" rx="3"/><path d="M8 36L48 10l40 26"/><rect x="12" y="42" width="72" height="22" rx="2" fill="rgba(59,130,246,.05)" stroke="rgba(59,130,246,.2)"/><line x1="36" y1="42" x2="36" y2="64" stroke="rgba(59,130,246,.12)"/><line x1="60" y1="42" x2="60" y2="64" stroke="rgba(59,130,246,.12)"/><rect x="38" y="60" width="20" height="18" rx="2"/><path d="M48 60v18"/><circle cx="78" cy="22" r="5" fill="none" stroke="rgba(255,140,26,.35)"/><path d="M76 22h4M78 20v4" stroke="rgba(255,140,26,.35)"/></svg>
-              <span class="text-[11px] text-slate-400 font-medium mt-2">Фасад • Панорамне скління</span>
+            <!-- Rent Bytovka Slider -->
+            <div class="gallery-tab-content" id="gallery-rent">
+                <div class="swiper gallery-slider" id="swiper-rent">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide"><img src="images/bp1.jpg" alt="Оренда побутівки 1"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bp2.jpg" alt="Оренда побутівки 2"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bp3.jpg" alt="Оренда побутівки 3"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bp4.jpg" alt="Оренда побутівки 4"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bp5.jpg" alt="Оренда побутівки 5"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bp6.jpg" alt="Оренда побутівки 6"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bp7.jpg" alt="Оренда побутівки 7"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bp8.jpg" alt="Оренда побутівки 8"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bp9.jpg" alt="Оренда побутівки 9"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bp10.jpg" alt="Оренда побутівки 10"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bp11.jpg" alt="Оренда побутівки 11"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bp12.jpg" alt="Оренда побутівки 12"
+                                class="gallery-img"></div>
+                    </div>
+                    <div class="swiper-pagination"></div>
+                    <div class="swiper-button-prev"></div>
+                    <div class="swiper-button-next"></div>
+                </div>
             </div>
-            <div class="ph-v hidden flex flex-col items-center justify-center absolute inset-0 bg-gradient-to-br from-surface-100 to-surface-200 transition-opacity" data-v="s">
-              <svg class="w-24 h-24 text-slate-300" fill="none" viewBox="0 0 96 96" stroke="currentColor" stroke-width="1.2"><path d="M10 78h76"/><path d="M14 78V36l34-22 34 22v42"/><rect x="18" y="44" width="22" height="16" rx="2" fill="rgba(59,130,246,.04)" stroke="rgba(59,130,246,.18)"/><rect x="44" y="44" width="14" height="16" rx="2" fill="rgba(59,130,246,.04)" stroke="rgba(59,130,246,.18)"/><rect x="62" y="44" width="14" height="16" rx="2" fill="rgba(59,130,246,.04)" stroke="rgba(59,130,246,.18)"/><path d="M78 78h10V52h-10" stroke-dasharray="3 2"/><text x="83" y="67" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">тер.</text></svg>
-              <span class="text-[11px] text-slate-400 font-medium mt-2">Бічний + тераса</span>
+
+            <!-- Sale Bytovka Slider -->
+            <div class="gallery-tab-content" id="gallery-sale">
+                <div class="swiper gallery-slider" id="swiper-sale">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide"><img src="images/bo1.jpg" alt="Продаж побутівки 1"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bo2.jpg" alt="Продаж побутівки 2"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bo3.jpg" alt="Продаж побутівки 3"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bo4.jpg" alt="Продаж побутівки 4"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bo5.jpg" alt="Продаж побутівки 5"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bo6.jpg" alt="Продаж побутівки 6"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bo7.jpg" alt="Продаж побутівки 7"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bo8.jpg" alt="Продаж побутівки 8"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bo9.jpg" alt="Продаж побутівки 9"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bo10.jpg" alt="Продаж побутівки 10"
+                                class="gallery-img"></div>
+                        <div class="swiper-slide"><img src="images/bo11.jpg" alt="Продаж побутівки 11"
+                                class="gallery-img"></div>
+                    </div>
+                    <div class="swiper-pagination"></div>
+                    <div class="swiper-button-prev"></div>
+                    <div class="swiper-button-next"></div>
+                </div>
             </div>
-            <div class="ph-v hidden flex flex-col items-center justify-center absolute inset-0 bp-bg bg-gradient-to-br from-blue-50/80 to-surface-100 transition-opacity" data-v="b">
-              <svg class="w-24 h-24 text-blue-300" fill="none" viewBox="0 0 96 96" stroke="currentColor" stroke-width=".8"><rect x="12" y="20" width="72" height="52" rx="1" stroke-dasharray="4 2"/><line x1="12" y1="46" x2="84" y2="46" stroke-dasharray="4 2"/><line x1="44" y1="20" x2="44" y2="72" stroke-dasharray="4 2"/><line x1="64" y1="20" x2="64" y2="46" stroke-dasharray="4 2"/><text x="28" y="36" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">спальня</text><text x="54" y="36" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">с/в</text><text x="74" y="36" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">гард.</text><text x="28" y="62" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">кухня</text><text x="64" y="62" text-anchor="middle" font-size="5" fill="currentColor" stroke="none">студія</text><line x1="12" y1="80" x2="84" y2="80"/><text x="48" y="88" text-anchor="middle" font-size="7" fill="currentColor" stroke="none">12 000 мм</text></svg>
-              <span class="text-[11px] text-blue-400 font-medium mt-2">Планування</span>
+
+        </div>
+    </section>
+
+    <!-- CALCULATORS -->
+    <section class="section" id="calculator" style="background:rgba(15,23,42,0.5)">
+        <div class="container">
+            <h2 class="section-title">Онлайн <span>калькулятор</span></h2>
+            <p class="section-subtitle">Розрахуйте попередню вартість послуг прямо зараз</p>
+            <div class="calculators-grid">
+                <div class="glass-card calc-card">
+                    <div class="calc-card-header">
+                        <div class="calc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M14 18V6a2 2 0 00-2-2H4a2 2 0 00-2 2v11a1 1 0 001 1h2m10 0h4a1 1 0 001-1v-3.28a1 1 0 00-.684-.948l-3-1A1 1 0 0016 9.72V14m-2 4h2m4 0h2" />
+                                <circle cx="7" cy="18" r="2" />
+                                <circle cx="18" cy="18" r="2" />
+                            </svg></div>
+                        <div>
+                            <h3>Калькулятор маніпулятора</h3>
+                            <p>Розрахунок вартості перевезення</p>
+                        </div>
+                    </div>
+                    <div class="calc-fields">
+                        <div class="form-group"><label>Вага вантажу (тонни)</label><select id="calcWeight"
+                                class="form-select">
+                                <option value="4">До 4 тонн</option>
+                                <option value="10">До 10 тонн</option>
+                                <option value="15">Більше 10 тонн</option>
+                            </select></div>
+                        <div class="form-group"><label>Локація</label><select id="calcLocation" class="form-select">
+                                <option value="kyiv">Оренда по Києву</option>
+                                <option value="region">Оренда по Області</option>
+                            </select></div>
+                        <div class="form-group" id="distanceGroup" style="display: none;"><label>Відстань, км (Київ -
+                                місце завантаження - місце вивантаження- Київ)</label><input type="number"
+                                id="calcDistance" class="form-input" placeholder="0" min="0" max="200" value="0"></div>
+                        <div class="form-group"><label>Кількість годин роботи</label><input type="number" id="calcHours"
+                                class="form-input" placeholder="2" min="2" max="24" value="2"></div>
+                    </div>
+                    <div class="calc-result">
+                        <p class="calc-result-label">Орієнтовна вартість</p>
+                        <p class="calc-result-price" id="calcManipResult">4 600 <small>грн</small></p>
+                    </div>
+                    <button class="btn btn-primary btn-calc-messenger" style="width:100%"
+                        data-type="manipulator">Відправити у месенджер</button>
+                    <div class="calc-note"
+                        style="margin-top: 12px; font-size: 0.78rem; line-height: 1.5; opacity: 0.7;">
+                        <p style="margin-bottom: 8px;">*Ціна на наші послуги формується виходячи з параметрів, які Ви
+                            нам надаєте. Наші менеджери будуть раді прорахувати для Вас оптимальну фіксовану вартість
+                            замовлення, а також зробити знижку. Прорахунок вартості перевезення в центральній частині
+                            міста Києва здійснюється менеджером нашої компанії.</p>
+                        <p style="margin-bottom: 8px;">**Розрахунок перевезень великих габаритних розмірів (кіоски,
+                            вагончики, павільйони та ін.) проводиться по шкалі «Більше 10 тонн».</p>
+                        <p>***Розрахунок перевезень, при яких вага вантажу 4 тонни або більше на один підйом крана
+                            маніпулятора, проводиться по шкалі «Більше 10 тонн».</p>
+                    </div>
+                </div>
+                <div class="glass-card calc-card" id="calc-bytovka">
+                    <div class="calc-card-header">
+                        <div class="calc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" />
+                                <path d="M3 9h18M9 21V9" />
+                            </svg></div>
+                        <div>
+                            <h3>Калькулятор побутівки</h3>
+                            <p>Оренда або купівля побутівки</p>
+                        </div>
+                    </div>
+                    <div class="calc-fields">
+                        <div class="form-group"><label>Тип побутівки</label><select id="calcType" class="form-select">
+                                <option value="wood" selected>Дерев'яна (6,0х2,4х2,5)</option>
+                                <option value="metal">Металева (6,0х2,4х2,5)</option>
+                            </select></div>
+                        <div class="form-group"><label>Стан / Тип замовлення</label><select id="calcCondition"
+                                class="form-select">
+                                <option value="rent">Оренда (30 днів)</option>
+                                <option value="new">Купити нову</option>
+                            </select></div>
+                        <div class="form-group" style="display:none;"><label>Потрібна доставка?</label><select
+                                id="calcDelivery" class="form-select">
+                                <option value="yes" selected>Так, потрібна доставка</option>
+                            </select></div>
+                        <div class="form-group" id="bytovkaQuantityGroup" style="grid-column: 1 / -1;"><label>Кількість
+                                побутівок</label><input type="number" id="calcBytQuantity" class="form-input"
+                                placeholder="1" min="1" max="50" value="1"></div>
+
+                        <!-- Rent Options -->
+                        <div id="rentOptions" class="form-group" style="grid-column: 1 / -1; margin-top: 10px;">
+                            <label>Додаткова комплектація (на 30 днів)</label>
+                            <div class="checkbox-group"
+                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 5px;">
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="number" id="rentBed" value="0" min="0" max="10" style="width: 50px;">
+                                    Металеві двоярусні ліжка (200 грн)</label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="number" id="rentSleepKit" value="0" min="0" max="10" style="width: 50px;">
+                                    Спальний комплект (подушка, матрац, ковдра - 200 грн)</label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="checkbox" id="rentAc" value="2700"> Кондиціонер</label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="checkbox" id="rentHeater" value="600"> Конвектор електричний</label>
+                            </div>
+                        </div>
+
+                        <!-- Sale Options -->
+                        <div id="saleOptions" class="form-group"
+                            style="display: none; grid-column: 1 / -1; margin-top: 10px;">
+                            <label>Додаткова комплектація</label>
+                            <div class="checkbox-group"
+                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 5px;">
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="checkbox" value="35000" class="sale-option"> Вагонка</label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="checkbox" value="12000" class="sale-option"> OSB</label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="checkbox" value="5000" class="sale-option"> Додаткове вікно
+                                    800x900</label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="checkbox" value="6000" class="sale-option"> Додаткове вікно
+                                    1200x1000</label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="checkbox" value="10000" class="sale-option"> Додаткове вікно
+                                    1000x2000</label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="checkbox" value="5000" class="sale-option"> Профіль матовий</label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="checkbox" value="7000" class="sale-option"> Додаткові двері
+                                    металеві</label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="checkbox" value="5000" class="sale-option"> Лінолеум</label>
+                                <label
+                                    style="display: flex; align-items: center; gap: 8px; font-weight: normal; font-size: 0.9rem;"><input
+                                        type="checkbox" value="10000" class="sale-option"> Двері
+                                    металопластикові</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="calc-result">
+                        <p class="calc-result-label">Вартість</p>
+                        <p class="calc-result-price" id="calcBytResult">від 4 500 <small>грн/міс</small></p>
+                    </div>
+                    <button class="btn btn-primary btn-calc-messenger" style="width:100%" data-type="bytovka">Відправити
+                        у месенджер</button>
+                    <p class="calc-note">* Вартість вказана без ПДВ. Мінімальне замовлення оренди — 3 600 грн.<br>**
+                        Вартість доставки прораховується окремо менеджером залежно від відстані</p>
+                </div>
             </div>
-          </div>
-          <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1 bg-white/80 backdrop-blur rounded-full p-1 shadow-lg z-10">
-            <button onclick="swV(this,'p','f')" class="photo-tab active text-[10px] font-semibold px-3 py-1 rounded-full text-slate-500">Фасад</button>
-            <button onclick="swV(this,'p','s')" class="photo-tab text-[10px] font-semibold px-3 py-1 rounded-full text-slate-500">Бічний</button>
-            <button onclick="swV(this,'p','b')" class="photo-tab text-[10px] font-semibold px-3 py-1 rounded-full text-slate-500">План</button>
-          </div>
         </div>
-        <div class="p-6">
-          <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">Клас Преміум <svg class="w-5 h-5 text-brand-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></h3>
-          <p class="text-brand-500 font-display font-bold text-2xl mt-1">від 600 <span class="text-sm font-medium text-slate-400">$ / м²</span></p>
-          <p class="text-slate-500 text-sm mt-3 leading-relaxed">«Під ключ» — дизайнерські матеріали, панорамне скління, розумний дім.</p>
-          <ul class="mt-4 space-y-2 text-sm text-slate-600">
-            <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-md bg-brand-50 flex items-center justify-center shrink-0"><svg class="w-3 h-3 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Все з Комфорт +</li>
-            <li class="flex items-center gap-2"><span class="w-5 h-5 rounded-md bg-brand-50 flex items-center justify-center shrink-0"><svg class="w-3 h-3 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span>Панорамні вікна + Розумний дім</li>
-          </ul>
-          <button onclick="scrollToQuiz()" class="mt-6 w-full border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50 text-slate-700 hover:text-brand-600 font-semibold py-3 rounded-full transition-all">Хочу такий</button>
+    </section>
+
+    <!-- ADVANTAGES -->
+    <section class="section" id="advantages">
+        <div class="container">
+            <h2 class="section-title">Чому <span>обирають нас</span></h2>
+            <p class="section-subtitle">Понад 12 років досвіду та сотні задоволених клієнтів у Києві</p>
+            <div class="advantages-grid">
+                <div class="glass-card advantage-card">
+                    <div class="advantage-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                    </div>
+                    <h3>Понад 12 років досвіду</h3>
+                    <p>Ми успішно працюємо на ринку та маємо багато задоволених клієнтів.</p>
+                </div>
+                <div class="glass-card advantage-card">
+                    <div class="advantage-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <polyline points="9 12 11 14 15 10" />
+                        </svg></div>
+                    <h3>Без прихованих платежів</h3>
+                    <p>Ціна фіксується під час замовлення. Жодних доплат та несподіванок.</p>
+                </div>
+                <div class="glass-card advantage-card">
+                    <div class="advantage-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+                        </svg></div>
+                    <h3>Досвідчені оператори</h3>
+                    <p>Гарантуємо збереження вантажу та точність монтажу. Кваліфіковані спеціалісти.</p>
+                </div>
+                <div class="glass-card advantage-card">
+                    <div class="advantage-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
+                        </svg></div>
+                    <h3>Технічний стан</h3>
+                    <p>Вся техніка проходить регулярне ТО. Сучасний автопарк у відмінному стані.</p>
+                </div>
+                <div class="glass-card advantage-card">
+                    <div class="advantage-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                            <polyline points="10 9 9 9 8 9" />
+                        </svg></div>
+                    <h3>Документальний супровід</h3>
+                    <p>Повний пакет документів для юридичних осіб. Рахунок, договір, акт виконаних робіт.<br>Тел: <a
+                            href="tel:+380976147085" style="color:var(--primary);text-decoration:none;">+380 97 614 70
+                            85</a> (Софія)</p>
+                </div>
+            </div>
         </div>
-      </div>
+    </section>
+
+    <!-- CATALOG & PRICES -->
+    <section class="section" id="catalog" style="background:rgba(15,23,42,0.5)">
+        <div class="container">
+            <h2 class="section-title">Каталог та <span>ціни</span></h2>
+            <p class="section-subtitle">Актуальні ціни на послуги маніпулятора та побутівки</p>
+            <div class="glass-card catalog-table-wrapper" style="padding:0;">
+                <table class="catalog-table">
+                    <thead>
+                        <tr>
+                            <th>Послуга</th>
+                            <th>Характеристики</th>
+                            <th>Ціна</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Маніпулятор (до 4 т)</td>
+                            <td>Борт 6,0 м, стріла 7 м</td>
+                            <td class="price">від 4 600 грн</td>
+                        </tr>
+                        <tr>
+                            <td>Маніпулятор (до 10 т)</td>
+                            <td>Борт 6,7 м, стріла 10 м</td>
+                            <td class="price">від 5 200 грн</td>
+                        </tr>
+                        <tr>
+                            <td>Маніпулятор (більше 10 т)</td>
+                            <td>Борт 8,0 м, стріла 10 м</td>
+                            <td class="price">від 6 400 грн</td>
+                        </tr>
+                        <tr>
+                            <td>Побутівка металева (оренда)</td>
+                            <td>6×2.4м, утеплена, електрика</td>
+                            <td class="price">від 5 500 грн</td>
+                        </tr>
+                        <tr>
+                            <td>Побутівка дерев'яна (оренда)</td>
+                            <td>6×2.4м, утеплена, базова</td>
+                            <td class="price">від 3 600 грн</td>
+                        </tr>
+                        <tr>
+                            <td>Побутівка металева (нова)</td>
+                            <td>6×2.4м, під ключ, електрика</td>
+                            <td class="price">від 87 000 грн</td>
+                        </tr>
+                        <tr>
+                            <td>Побутівка дерев'яна (нова)</td>
+                            <td>6×2.4м, під ключ</td>
+                            <td class="price">від 75 000 грн</td>
+                        </tr>
+                        <tr>
+                            <td>Побутівка Б/В</td>
+                            <td>Різні розміри, гарний стан</td>
+                            <td class="price">від 70 000 грн</td>
+                        </tr>
+                        <tr>
+                            <td>Доставка побутівки</td>
+                            <td>Київ та область</td>
+                            <td class="price">від 4 600 грн</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- SOCIAL PROOF -->
+    <section class="section" id="reviews" style="background:rgba(15,23,42,0.5)">
+        <div class="container">
+            <h2 class="section-title">Відгуки <span>клієнтів</span></h2>
+            <p class="section-subtitle">Що кажуть наші клієнти про співпрацю з нами</p>
+            <div class="reviews-grid">
+                <div class="glass-card review-card">
+                    <div class="review-stars"><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg></div>
+                    <p class="review-text">«Замовляли маніпулятор для перевезення бетонних плит. Машина приїхала за 40
+                        хвилин, оператор дуже досвідчений. Рекомендую!»</p>
+                    <div class="review-author">
+                        <div class="review-avatar">О</div>
+                        <div class="review-author-info">
+                            <h4>Олександр Петренко</h4>
+                            <p>БК "Будінвест", прораб</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card review-card">
+                    <div class="review-stars"><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg></div>
+                    <p class="review-text">«Орендували 4 побутівки на 3 місяці для будівельного майданчика. Все чисто, з
+                        електрикою, доставили вчасно. Ціна адекватна.»</p>
+                    <div class="review-author">
+                        <div class="review-avatar">І</div>
+                        <div class="review-author-info">
+                            <h4>Ірина Коваленко</h4>
+                            <p>ТОВ "КиївБуд Сервіс"</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card review-card">
+                    <div class="review-stars"><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg></div>
+                    <p class="review-text">«Купили побутівку Б/В для дачі — стан виявився набагато кращим ніж очікували.
+                        Доставку зробили маніпулятором за 1 день.»</p>
+                    <div class="review-author">
+                        <div class="review-avatar">В</div>
+                        <div class="review-author-info">
+                            <h4>Віктор Мельник</h4>
+                            <p>Приватний замовник</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card review-card">
+                    <div class="review-stars"><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg></div>
+                    <p class="review-text">«Придбали нову металеву побутівку для нашого підприємства ще декілька років
+                        тому. Якість матеріалів на найвищому рівні, жодних нарікань, служить чудово в будь-яку погоду.»
+                    </p>
+                    <div class="review-author">
+                        <div class="review-avatar">М</div>
+                        <div class="review-author-info">
+                            <h4>Микола Іванчук</h4>
+                            <p>Директор підприємства</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card review-card">
+                    <div class="review-stars"><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg><svg viewBox="0 0 24 24">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg></div>
+                    <p class="review-text">«Дуже задоволений сервісом! Швидко проконсультували, підібрали ідеальний
+                        варіант маніпулятора для розвантаження. Водій впорався з ювелірною точністю.»</p>
+                    <div class="review-author">
+                        <div class="review-avatar">Д</div>
+                        <div class="review-author-info">
+                            <h4>Дмитро Савченко</h4>
+                            <p>Приватний замовник</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+        <div class="container">
+            <h2 class="section-title">Питання та <span>відповіді</span></h2>
+            <p class="section-subtitle">Відповіді на найпопулярніші питання наших клієнтів</p>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <div class="faq-question"><span>Чи входить пальне у вартість оренди маніпулятора?</span><svg
+                            class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9" />
+                        </svg></div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">Так, вартість пального вже включена в ціну оренди маніпулятора. Ви
+                            платите тільки за години роботи та подачу техніки за межі Києва (якщо потрібно).</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><span>Яка мінімальна сума замовлення оренди побутівки?</span><svg
+                            class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9" />
+                        </svg></div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">Мінімальна сума замовлення оренди побутівки складає 3 600 грн.
+                        </div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><span>Який мінімальний термін оренди побутівки?</span><svg
+                            class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9" />
+                        </svg></div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">Мінімальний термін оренди побутівки складає 1 місяць. При
+                            довгостроковій оренді (від 3 місяців) діють знижки.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><span>Як швидко ви можете подати техніку?</span><svg class="faq-chevron"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9" />
+                        </svg></div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">У межах Києва подача маніпулятора можлива від 60 хвилин після
+                            підтвердження замовлення. За наявності вільної техніки — виїзд можливий вже через 15 хвилин
+                            після дзвінка.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><span>Які форми оплати ви приймаєте?</span><svg class="faq-chevron"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9" />
+                        </svg></div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">Ми працюємо з безготівковим
+                            розрахунком (з ПДВ та без), а також приймаємо оплату на розрахунковий рахунок для юридичних
+                            осіб. Надаємо
+                            повний пакет документів.</div>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question"><span>Чи можна замовити індивідуальну побутівку?</span><svg
+                            class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9" />
+                        </svg></div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">Так, ми виготовляємо побутівки за індивідуальними замовленнями. Ви
+                            можете обрати розміри, матеріали, внутрішнє планування та комплектацію. Термін виготовлення
+                            — від 5 робочих днів.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer" id="contacts">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-logo">
+                    <img src="images/logo.png" alt="АТГ Сервіс Буд">
+                    <p>Послуги спецтехніки та оренда побутівок - Київ та область. Продаж - по всій Україні. Працюємо з
+                        2014 року.
+                    </p>
+                </div>
+                <div>
+                    <h4>Маніпулятор</h4>
+                    <ul class="footer-contacts-list">
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path
+                                    d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+                            </svg><a href="tel:+380970200303">+380 97 020 03 03</a></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                            </svg>Людмила</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Побутівки</h4>
+                    <ul class="footer-contacts-list">
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path
+                                    d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+                            </svg><a href="tel:+380688702545">+380 68 870 25 45</a></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                            </svg>Анна</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Екскаватор</h4>
+                    <ul class="footer-contacts-list">
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path
+                                    d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+                            </svg><a href="tel:+380962873737">+380 96 287 37 37</a></li>
+                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                            </svg>Людмила</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Виникли питання?</h4>
+                    <form class="footer-form" id="footerForm">
+                        <div class="form-group"><input type="text" class="form-input" placeholder="Ваше ім'я" required>
+                        </div>
+                        <div class="form-group"><input type="tel" class="form-input" placeholder="+380" required></div>
+                        <button type="submit" class="btn btn-primary btn-sm" style="width:100%">Ми
+                            зателефонуємо</button>
+                    </form>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2024 АТГ Сервіс Буд. Всі права захищені. Київ та Київська область.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FLOATING BUTTONS -->
+    <div class="floating-buttons">
+        <a href="tel:+380970200303" class="float-btn phone-btn" title="Зателефонувати"><svg viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                    d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+            </svg></a>
+        <a href="viber://chat?number=%2B380970200303" class="float-btn viber-btn" title="Viber"><img src="viber.png"
+                alt="Viber" style="width:24px;height:24px;"></a>
+        <a href="https://t.me/+380970200303" class="float-btn telegram-btn" title="Telegram"><svg viewBox="0 0 24 24"
+                fill="currentColor">
+                <path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+            </svg></a>
+        <a href="https://wa.me/380970200303" class="float-btn whatsapp-btn" title="WhatsApp"><svg viewBox="0 0 24 24"
+                fill="currentColor">
+                <path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+            </svg></a>
     </div>
-  </div>
-</section>
 
-<!-- ══════ WHY MODULAR ══════ -->
-<section id="why" class="py-20 lg:py-28 bg-white">
-  <div class="max-w-7xl mx-auto px-5">
-    <div class="text-center mb-14 reveal">
-      <div class="inline-flex items-center gap-2 bg-brand-50 text-brand-600 text-xs font-semibold tracking-wider uppercase px-4 py-1.5 rounded-full mb-4"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Переваги</div>
-      <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-[2.8rem] text-slate-900">Чому модульна технологія?</h2>
+    <!-- MESSENGER SELECTION MODAL -->
+    <div class="messenger-modal-overlay" id="messengerModal">
+        <div class="messenger-modal-content glass-card">
+            <h3 style="margin-bottom:8px;font-size:1.25rem;">Оберіть месенджер</h3>
+            <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:24px;">Перевірте дані та надішліть куди
+                зручніше</p>
+            <div class="messenger-options">
+                <button class="msg-btn viber-select" data-messenger="viber">
+                    <img src="viber.png" alt="Viber" style="width:24px;height:24px;vertical-align:middle;">
+                    Viber
+                </button>
+                <button class="msg-btn telegram-select" data-messenger="telegram">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+                    </svg>
+                    Telegram
+                </button>
+                <button class="msg-btn whatsapp-select" data-messenger="whatsapp">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                    </svg>
+                    WhatsApp
+                </button>
+            </div>
+            <button class="btn btn-outline close-modal"
+                style="margin-top:20px; width:100%; border:1px solid var(--border-glass); color: white; background: transparent; padding:12px; border-radius:var(--radius-sm); cursor:pointer;"
+                id="closeMessengerModal">Скасувати</button>
+        </div>
     </div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      <div class="group bg-surface-50 hover:bg-white rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:shadow-slate-200/50 reveal">
-        <div class="icon-box w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center mb-5 shadow-lg shadow-emerald-500/20">
-          <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="14" width="12" height="14" rx="1.5"/><path d="M4 14l6-5 6 5"/><rect x="7" y="18" width="3" height="3" rx=".5"/><path d="M18 21h3m0 0l-1.5-1.5M21 21l-1.5 1.5"/><rect x="23" y="18" width="6" height="10" rx="1"/><path d="M22 18l4-3 4 3"/><path d="M26 12v2M25 13h2" stroke-width="1.5"/></svg>
-        </div>
-        <h3 class="font-display font-semibold text-base text-slate-900 mb-2">Ніякого бруду на ділянці</h3>
-        <p class="text-slate-500 text-sm leading-relaxed">Збираємо в цеху — привозимо готовий будинок. Ділянка чиста.</p>
-      </div>
-      <div class="group bg-surface-50 hover:bg-white rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:shadow-slate-200/50 reveal rd1">
-        <div class="icon-box w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center mb-5 shadow-lg shadow-amber-500/20">
-          <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3.5"/><path d="M10 4v1.5M10 14.5V16M4 10h1.5M14.5 10H16M5.76 5.76l1.06 1.06M13.18 13.18l1.06 1.06M14.24 5.76l-1.06 1.06M6.82 13.18l-1.06 1.06"/><path d="M24 8v16M20 12l4-4 4 4M20 20l4 4 4-4"/><path d="M8 22l8-5 8 5v6H8v-6z"/></svg>
-        </div>
-        <h3 class="font-display font-semibold text-base text-slate-900 mb-2">Енергоефективність</h3>
-        <p class="text-slate-500 text-sm leading-relaxed">Взимку тепло, влітку прохолодно. Краще за цеглу.</p>
-      </div>
-      <div class="group bg-surface-50 hover:bg-white rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:shadow-slate-200/50 reveal rd2">
-        <div class="icon-box w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center mb-5 shadow-lg shadow-blue-500/20">
-          <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 22a11 11 0 0120 0"/><path d="M16 22l5-9" stroke-width="2"/><circle cx="16" cy="22" r="2" fill="currentColor"/><path d="M4 16h3M25 16h3M6.8 9l2.1 2.1M23.2 9l-2.1 2.1"/></svg>
-        </div>
-        <h3 class="font-display font-semibold text-base text-slate-900 mb-2">Швидкість — 30 днів</h3>
-        <p class="text-slate-500 text-sm leading-relaxed">Не чекати роками. Від замовлення до заїзду — від 30 днів.</p>
-      </div>
-      <div class="group bg-surface-50 hover:bg-white rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:shadow-slate-200/50 reveal rd3">
-        <div class="icon-box w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-400 to-purple-600 flex items-center justify-center mb-5 shadow-lg shadow-violet-500/20">
-          <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="18" width="20" height="8" rx="1.5"/><circle cx="7" cy="28" r="2.5"/><circle cx="17" cy="28" r="2.5"/><path d="M22 18h5l3 4v4h-6"/><circle cx="27" cy="28" r="2.5"/><rect x="5" y="11" width="14" height="7" rx="1"/><path d="M5 11l7-5 7 5"/></svg>
-        </div>
-        <h3 class="font-display font-semibold text-base text-slate-900 mb-2">Мобільність</h3>
-        <p class="text-slate-500 text-sm leading-relaxed">Можна демонтувати та перевезти на іншу ділянку.</p>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- ══════ QUIZ ══════ -->
-<section id="quiz" class="py-20 lg:py-28 relative overflow-hidden" style="background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a)">
-  <div class="absolute inset-0 opacity-30" style="background-image:radial-gradient(circle at 20% 30%,rgba(255,140,26,.12) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(99,102,241,.1) 0%,transparent 50%)"></div>
-  <div class="relative z-10 max-w-2xl mx-auto px-5">
-    <div class="text-center mb-10 reveal">
-      <div class="inline-flex items-center gap-2 bg-brand-500/10 text-brand-400 text-xs font-semibold tracking-wider uppercase px-4 py-1.5 rounded-full mb-4 border border-brand-500/20"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>Безкоштовний розрахунок</div>
-      <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-white">Дізнайтесь вартість вашого будинку</h2>
-      <p class="text-slate-400 mt-3 text-sm sm:text-base max-w-md mx-auto">5 питань — і ми надішлемо точний розрахунок у Viber.</p>
-    </div>
-    <div class="bg-slate-800/60 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-slate-700/40 shadow-2xl reveal">
-      <div class="mb-8"><div class="flex justify-between text-xs font-medium mb-2"><span id="ql" class="text-slate-400">Крок 1 з 5</span><span id="qp" class="text-brand-400">20%</span></div><div class="h-1.5 bg-slate-700 rounded-full overflow-hidden"><div id="qb" class="quiz-bar h-full rounded-full" style="width:20%;background:linear-gradient(90deg,#ff8c1a,#ff6b00)"></div></div></div>
-      <div id="qc"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════ STEPS ══════ -->
-<section class="py-20 lg:py-28 bg-surface-50">
-  <div class="max-w-7xl mx-auto px-5">
-    <div class="text-center mb-14 reveal">
-      <div class="inline-flex items-center gap-2 bg-brand-50 text-brand-600 text-xs font-semibold tracking-wider uppercase px-4 py-1.5 rounded-full mb-4"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Прозорість</div>
-      <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-[2.8rem] text-slate-900">Як ми працюємо</h2>
-    </div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-      <div class="hidden lg:block absolute top-12 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-brand-400 via-brand-500 to-brand-400 rounded-full opacity-30"></div>
-      <div class="flex flex-col items-center text-center reveal">
-        <div class="w-24 h-24 rounded-3xl bg-white border border-slate-200 flex items-center justify-center relative shadow-lg shadow-slate-200/30 mb-5">
-          <svg class="w-10 h-10 text-brand-500" fill="none" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="8" y="6" width="24" height="28" rx="3"/><path d="M14 12h12M14 17h12M14 22h8"/><circle cx="28" cy="28" r="5" fill="none"/><path d="M28 25v3l2 1"/></svg>
-          <div class="absolute -top-2 -right-2 w-7 h-7 bg-brand-500 text-white text-xs font-bold rounded-lg flex items-center justify-center shadow">1</div>
-        </div>
-        <h3 class="font-display font-semibold text-base text-slate-900 mb-2">Ваша заявка</h3>
-        <p class="text-slate-500 text-sm max-w-[200px]">Відповімо за 15 хвилин.</p>
-      </div>
-      <div class="flex flex-col items-center text-center reveal rd1">
-        <div class="w-24 h-24 rounded-3xl bg-white border border-slate-200 flex items-center justify-center relative shadow-lg shadow-slate-200/30 mb-5">
-          <svg class="w-10 h-10 text-brand-500" fill="none" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="6" y="8" width="28" height="24" rx="2"/><line x1="6" y1="20" x2="34" y2="20"/><line x1="20" y1="8" x2="20" y2="32"/><path d="M30 4l4 4-8 8-4-1 1-4z"/></svg>
-          <div class="absolute -top-2 -right-2 w-7 h-7 bg-brand-500 text-white text-xs font-bold rounded-lg flex items-center justify-center shadow">2</div>
-        </div>
-        <h3 class="font-display font-semibold text-base text-slate-900 mb-2">Проект і договір</h3>
-        <p class="text-slate-500 text-sm max-w-[200px]">Узгоджуємо кошторис.</p>
-      </div>
-      <div class="flex flex-col items-center text-center reveal rd2">
-        <div class="w-24 h-24 rounded-3xl bg-white border border-slate-200 flex items-center justify-center relative shadow-lg shadow-slate-200/30 mb-5">
-          <svg class="w-10 h-10 text-brand-500" fill="none" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="16" width="32" height="20" rx="2"/><path d="M4 16l6-6v6l6-6v6l6-6v6l6-6v6"/><circle cx="20" cy="26" r="4"/><circle cx="20" cy="26" r="1.5" fill="currentColor"/></svg>
-          <div class="absolute -top-2 -right-2 w-7 h-7 bg-brand-500 text-white text-xs font-bold rounded-lg flex items-center justify-center shadow">3</div>
-        </div>
-        <h3 class="font-display font-semibold text-base text-slate-900 mb-2">Виробництво</h3>
-        <p class="text-slate-500 text-sm max-w-[200px]">Фото-звіти щодня.</p>
-      </div>
-      <div class="flex flex-col items-center text-center reveal rd3">
-        <div class="w-24 h-24 rounded-3xl bg-white border border-slate-200 flex items-center justify-center relative shadow-lg shadow-slate-200/30 mb-5">
-          <svg class="w-10 h-10 text-brand-500" fill="none" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 36V12h4v24"/><path d="M10 14h22l-6 6"/><path d="M26 20v4"/><rect x="20" y="26" width="14" height="10" rx="1.5" stroke-dasharray="3 2"/><path d="M20 26l7-5 7 5" stroke-dasharray="3 2"/><circle cx="34" cy="10" r="4" fill="none"/><path d="M32 10l1.5 1.5 3-3" stroke-width="1.5"/></svg>
-          <div class="absolute -top-2 -right-2 w-7 h-7 bg-brand-500 text-white text-xs font-bold rounded-lg flex items-center justify-center shadow">4</div>
-        </div>
-        <h3 class="font-display font-semibold text-base text-slate-900 mb-2">Монтаж за 1 день</h3>
-        <p class="text-slate-500 text-sm max-w-[200px]">Встановлення на ділянці.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════ FOOTER ══════ -->
-<footer class="bg-slate-900 text-white pt-20 pb-8">
-  <div class="max-w-7xl mx-auto px-5">
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-12 mb-16 reveal">
-      <div>
-        <h3 class="font-display font-semibold text-lg mb-5">Контакти</h3>
-        <a href="tel:+380674080128" class="block text-2xl lg:text-3xl font-display font-bold text-brand-400 hover:text-brand-300 transition mb-3">+380 (67) 408-01-28</a>
-        <a href="mailto:info@atg-service.com" class="text-slate-400 hover:text-white transition text-sm">info@atg-service.com</a>
-        <p class="text-slate-500 text-sm mt-4 leading-relaxed">м.&nbsp;Київ, вул.&nbsp;Виробнича, 15<br><span class="text-brand-400 font-medium">Приїжджайте на екскурсію!</span></p>
-      </div>
-      <div>
-        <h3 class="font-display font-semibold text-lg mb-5">Пишіть зручно</h3>
-        <div class="flex flex-col gap-3">
-          <a href="viber://chat?number=%2B380674080128" class="viber-bg hover:brightness-110 text-white font-semibold py-3.5 px-6 rounded-full text-center transition flex items-center justify-center gap-2 text-sm shadow-lg shadow-[#7360f2]/20">Viber — основний</a>
-          <a href="https://t.me/" class="bg-[#2AABEE] hover:brightness-110 text-white font-semibold py-3.5 px-6 rounded-full text-center transition text-sm">Telegram</a>
-          <a href="https://wa.me/" class="bg-[#25D366] hover:brightness-110 text-white font-semibold py-3.5 px-6 rounded-full text-center transition text-sm">WhatsApp</a>
-        </div>
-      </div>
-      <div class="flex flex-col justify-center items-center text-center bg-slate-800/50 rounded-3xl p-8 border border-slate-700/40">
-        <h3 class="font-display font-semibold text-lg mb-2">Ще не вирішили?</h3>
-        <p class="text-slate-400 text-sm mb-6">Безкоштовний розрахунок вартості.</p>
-        <button onclick="scrollToQuiz()" class="w-full cta-primary text-white font-semibold py-3.5 rounded-full">Дізнатись вартість</button>
-      </div>
-    </div>
-    <div class="border-t border-slate-800 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-slate-500 text-xs">
-      <span>&copy; 2024 АТГ СЕРВІС БУД</span>
-      <span class="font-mono text-[10px] text-slate-600">Модульні будинки нового покоління</span>
-    </div>
-  </div>
-</footer>
-
-<!-- ══════ JS ══════ -->
-<script>
-(function(){
-'use strict';
-
-/* Header — transparent/white on hero → solid white on scroll */
-var hdr=document.getElementById('hdr');
-var logoT=document.getElementById('logo-text');
-var logoS=document.getElementById('logo-sub');
-var logoImg=document.getElementById('logo-img');
-var socIcons=document.getElementById('social-icons');
-var burgerB=document.getElementById('burger-btn');
-var scrolled=false;
-window.addEventListener('scroll',function(){
-  var past=window.scrollY>80;
-  if(past===scrolled)return;
-  scrolled=past;
-  if(past){
-    hdr.style.background='rgba(255,255,255,.92)';
-    hdr.style.backdropFilter='blur(16px)';
-    hdr.style.boxShadow='0 1px 30px rgba(0,0,0,.06)';
-    logoT.className=logoT.className.replace('text-white','text-slate-800');
-    logoS.className=logoS.className.replace('text-white/50','text-slate-400');
-    if(logoImg)logoImg.style.filter='drop-shadow(0 1px 4px rgba(0,0,0,.1))';
-    if(burgerB)burgerB.className=burgerB.className.replace('text-white','text-slate-700').replace('hover:bg-white/10','hover:bg-slate-100');
-    socIcons.querySelectorAll('a').forEach(function(a){
-      a.className=a.className.replace('bg-white/10','bg-slate-100').replace('text-white/70','text-slate-500');
-    });
-  }else{
-    hdr.style.background='transparent';
-    hdr.style.backdropFilter='none';
-    hdr.style.boxShadow='none';
-    logoT.className=logoT.className.replace('text-slate-800','text-white');
-    logoS.className=logoS.className.replace('text-slate-400','text-white/50');
-    if(logoImg)logoImg.style.filter='drop-shadow(0 2px 8px rgba(0,0,0,.25))';
-    if(burgerB)burgerB.className=burgerB.className.replace('text-slate-700','text-white').replace('hover:bg-slate-100','hover:bg-white/10');
-    socIcons.querySelectorAll('a').forEach(function(a){
-      a.className=a.className.replace('bg-slate-100','bg-white/10').replace('text-slate-500','text-white/70');
-    });
-  }
-},{passive:true});
-
-window.toggleMob=function(){document.getElementById('mob').classList.toggle('closed');};
-window.scrollToQuiz=function(){document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'});};
-
-/* Reveal */
-var ro=new IntersectionObserver(function(e){e.forEach(function(en){if(en.isIntersecting){en.target.classList.add('vis');ro.unobserve(en.target);}});},{threshold:.08,rootMargin:'0px 0px -30px 0px'});
-document.querySelectorAll('.reveal').forEach(function(el){ro.observe(el);});
-
-/* Photo switcher */
-window.swV=function(btn,c,v){
-  var p=document.querySelector('[data-c="'+c+'"]');
-  p.querySelectorAll('.ph-v').forEach(function(x){x.classList.add('hidden');x.classList.remove('active');});
-  p.querySelector('[data-v="'+v+'"]').classList.remove('hidden');
-  p.querySelector('[data-v="'+v+'"]').classList.add('active');
-  btn.parentElement.querySelectorAll('.photo-tab').forEach(function(t){t.classList.remove('active');});
-  btn.classList.add('active');
-};
-
-/* ═══ HERO IMAGE ANIMATIONS ═══ */
-(function(){
-  /* Sparkle particles generation */
-  var sparklesEl=document.getElementById('hero-sparkles');
-  if(sparklesEl){
-    for(var i=0;i<35;i++){
-      var s=document.createElement('div');
-      s.className='sparkle';
-      s.style.left=Math.random()*100+'%';
-      s.style.top=40+Math.random()*55+'%';
-      s.style.setProperty('--dur',(4+Math.random()*6)+'s');
-      s.style.setProperty('--delay',(Math.random()*8)+'s');
-      s.style.width=s.style.height=(1.5+Math.random()*2.5)+'px';
-      s.style.background=Math.random()>.5?'rgba(255,200,120,.8)':'rgba(255,255,255,.6)';
-      sparklesEl.appendChild(s);
-    }
-  }
-
-  /* Mouse parallax on hero image */
-  var heroP=document.getElementById('hero-parallax');
-  var mx=0,my=0,cx=0,cy=0;
-  document.addEventListener('mousemove',function(e){
-    mx=(e.clientX/window.innerWidth-.5)*2;
-    my=(e.clientY/window.innerHeight-.5)*2;
-  });
-  /* Touch support */
-  document.addEventListener('touchmove',function(e){
-    if(e.touches[0]){
-      mx=(e.touches[0].clientX/window.innerWidth-.5)*2;
-      my=(e.touches[0].clientY/window.innerHeight-.5)*2;
-    }
-  },{passive:true});
-
-  function animParallax(){
-    requestAnimationFrame(animParallax);
-    cx+=(mx-cx)*.03;
-    cy+=(my-cy)*.03;
-    if(heroP){
-      heroP.style.transform='translate('+(-cx*15)+'px,'+(-cy*10)+'px)';
-    }
-  }
-  animParallax();
-
-  /* Scroll parallax — image moves slower than content */
-  window.addEventListener('scroll',function(){
-    if(heroP){
-      var sy=window.scrollY;
-      if(sy<window.innerHeight*1.2){
-        heroP.style.transform='translate('+(-cx*15)+'px,'+(sy*.15-cy*10)+'px)';
-      }
-    }
-  },{passive:true});
-})();
-
-/* ═══ AI TYPING ═══ */
-(function(){
-  var msgs=['Аналізую параметри вашого проекту...','Модуль 45м² з терасою — від $18,000','Додаю панорамні вікна + утеплення 150мм','Розрахунок готовий за 2 хвилини ⚡','Формую конфігурацію для Viber...'];
-  var el=document.getElementById('ai-text'),mi=0,ci=0;
-  function t(){if(!el)return;if(ci<=msgs[mi].length){el.innerHTML=msgs[mi].substring(0,ci)+'<span class="cblink"></span>';ci++;setTimeout(t,35+Math.random()*25);}else{setTimeout(function(){ci=0;mi=(mi+1)%msgs.length;el.innerHTML='<span class="cblink"></span>';setTimeout(t,400);},2500);}}
-  setTimeout(t,1500);
-})();
-
-/* ═══ QUIZ ═══ */
-var VN='+380674080128';
-var qs=[
-  {q:'Для чого потрібен будинок?',t:'r',o:[{l:'Постійне проживання',i:'🏠'},{l:'Дача',i:'🌿'},{l:'Під здачу',i:'💰'},{l:'Баня / Сауна',i:'♨️'}]},
-  {q:'Яка площа вас цікавить?',t:'r',o:[{l:'До 30 м²',i:'📐'},{l:'30–50 м²',i:'📏'},{l:'Від 50 м²',i:'🏗️'},{l:'Потрібна порада',i:'💡'}]},
-  {q:'Додаткові опції:',t:'c',o:[{l:'Тераса',i:'🪵'},{l:'Панорамні вікна',i:'🪟'},{l:'Піч-камін',i:'🔥'}]},
-  {q:'Чи є ділянка?',t:'r',o:[{l:'Так',i:'✅'},{l:'Шукаю',i:'🔍'},{l:'Планую купити',i:'📋'}]},
-  {q:'Ваш номер телефону',t:'p'}
-];
-var ci=0,an={},qc=document.getElementById('qc');
-
-function rQ(i){
-  var s=qs[i],pct=((i+1)/qs.length*100);
-  document.getElementById('ql').textContent='Крок '+(i+1)+' з '+qs.length;
-  document.getElementById('qp').textContent=Math.round(pct)+'%';
-  document.getElementById('qb').style.width=pct+'%';
-  var h='<h3 class="font-display font-semibold text-lg sm:text-xl text-white mb-6">'+s.q+'</h3>';
-  if(s.t==='r'){h+='<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">';s.o.forEach(function(o){var sel=an[i]===o.l;h+='<button onclick="qS('+i+",'"+o.l.replace(/'/g,"\\'")+"')\" class=\"flex items-center gap-3 p-4 rounded-xl border text-left transition-all "+(sel?'border-brand-500 bg-brand-500/10 text-white ring-1 ring-brand-500/30':'border-slate-600 bg-slate-700/30 text-slate-300 hover:border-slate-400 hover:bg-slate-700/50')+"\"><span class=\"text-xl\">"+o.i+'</span><span class="font-medium text-sm">'+o.l+'</span></button>';});h+='</div>';}
-  else if(s.t==='c'){var ck=an[i]||[];h+='<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">';s.o.forEach(function(o){var on=ck.indexOf(o.l)!==-1;h+='<button onclick="qT('+i+",'"+o.l.replace(/'/g,"\\'")+"')\" class=\"flex items-center gap-3 p-4 rounded-xl border text-left transition-all "+(on?'border-brand-500 bg-brand-500/10 text-white ring-1 ring-brand-500/30':'border-slate-600 bg-slate-700/30 text-slate-300 hover:border-slate-400')+"\"><span class=\"text-xl\">"+o.i+'</span><span class="font-medium text-sm">'+o.l+'</span>'+(on?'<svg class="w-5 h-5 text-brand-400 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>':'')+'</button>';});h+='</div>';}
-  else{h+='<p class="text-slate-400 text-sm mb-5">Надішлемо кошторис у Viber за 15 хв.</p><input id="ph" type="tel" placeholder="+380 (__) ___-__-__" value="'+(an[i]||'')+'" class="w-full bg-slate-700/40 border border-slate-600 focus:border-brand-500 focus:ring-1 focus:ring-brand-500/40 text-white placeholder-slate-500 rounded-xl px-5 py-4 text-base outline-none transition mb-2"><p id="pe" class="text-red-400 text-xs hidden">Введіть коректний номер</p>';}
-  h+='<div class="flex justify-between mt-8 gap-4">';
-  if(i>0)h+='<button onclick="qP()" class="text-slate-400 hover:text-white text-sm font-medium transition flex items-center gap-1"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>Назад</button>';else h+='<span></span>';
-  if(s.t==='p')h+='<button onclick="qSub()" class="viber-bg hover:brightness-110 text-white font-semibold py-3 px-7 rounded-full transition flex items-center gap-2 text-sm shadow-lg shadow-[#7360f2]/25">Отримати у Viber</button>';
-  else if(s.t==='c')h+='<button onclick="qN()" class="cta-primary text-white font-semibold py-3 px-7 rounded-full text-sm">Далі →</button>';
-  h+='</div>';qc.innerHTML=h;
-}
-window.qS=function(si,v){an[si]=v;rQ(si);setTimeout(function(){if(ci<qs.length-1){ci++;rQ(ci);}},300);};
-window.qT=function(si,v){if(!an[si])an[si]=[];var a=an[si],idx=a.indexOf(v);if(idx===-1)a.push(v);else a.splice(idx,1);rQ(si);};
-window.qN=function(){if(ci<qs.length-1){ci++;rQ(ci);}};
-window.qP=function(){if(ci>0){ci--;rQ(ci);}};
-window.qSub=function(){
-  var p=document.getElementById('ph'),phone=p?p.value.trim():'';
-  if(phone.length<10){var e=document.getElementById('pe');e&&e.classList.remove('hidden');p&&(p.style.borderColor='#f87171');return;}
-  an[4]=phone;
-  var t=['🏠 ЗАЯВКА — АТГ СЕРВІС БУД','────────────','📌 '+(an[0]||'-'),'📐 '+(an[1]||'-'),'✨ '+(Array.isArray(an[2])&&an[2].length?an[2].join(', '):'—'),'📍 '+(an[3]||'-'),'📞 '+phone,'────────────','Прошу розрахунок.'].join('\n');
-  var lnk='viber://chat?number='+encodeURIComponent(VN)+'&text='+encodeURIComponent(t);
-  qc.innerHTML='<div class="text-center py-8"><div class="w-20 h-20 mx-auto bg-brand-500/10 rounded-full flex items-center justify-center mb-5"><svg class="w-10 h-10 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M5 13l4 4L19 7"/></svg></div><h3 class="font-display font-semibold text-xl text-white mb-3">Дякуємо!</h3><p class="text-slate-400 text-sm mb-6">Viber відкриється автоматично.</p><a href="'+lnk+'" class="inline-flex items-center gap-2 viber-bg text-white font-semibold py-3.5 px-8 rounded-full transition text-sm">Відкрити Viber</a></div>';
-  setTimeout(function(){window.location.href=lnk;},600);
-};
-rQ(0);
-
-})();
-</script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="script.js?v=6"></script>
 </body>
+
 </html>
