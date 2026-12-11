@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (saleOptionsContainer) saleOptionsContainer.style.display = 'block';
 
       // Sale base
-      price = type === 'metal' ? 87000 : 75000;
+      price = type === 'metal' ? 97000 : 86000;
       suffix = 'грн';
 
       // Sale Extras
